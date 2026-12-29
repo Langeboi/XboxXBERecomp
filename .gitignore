@@ -3,3 +3,11 @@
 .vs/
 .vscode/
 .idea/
+
+# game files and anything built from them: never in this public repository
+*.dll
+*.iso
+*.xiso
+*.xbe
+shadercache.bin
+pipelinecache.bin
