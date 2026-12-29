@@ -320,7 +320,6 @@ toml::table Table() {
                   {"pause_unfocused", s.pause_unfocused},
                   {"show_fps", s.show_fps},
                   {"sharp_2d", s.sharp_2d},
-                  {"language", int64_t(s.language)},
                   {"msaa", kMsaa[s.msaa % kMsaaCount]},
                   {"fxaa", s.fxaa},
                   {"smaa", s.smaa},
@@ -339,6 +338,9 @@ toml::table Table() {
     for (auto [key, bind] : {std::pair{"wheel_steer", &s.wheel_steer}, std::pair{"wheel_throttle", &s.wheel_throttle},
                              std::pair{"wheel_brake", &s.wheel_brake}, std::pair{"wheel_clutch", &s.wheel_clutch}})
         t.insert(key, BindTable(*bind));
+    // the console language, only for a title that offers it: a game option may use the same key (EoN's Language), and
+    // insert keeps the first value, so the option's choice was never written
+    if (!kGame.languages.empty()) t.insert("language", int64_t(s.language));
     // only what differs from the defaults
     toml::table keys, pad;
     for (int c = 0; c < input::ControlCount(); c++) {
