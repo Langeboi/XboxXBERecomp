@@ -658,6 +658,13 @@ static uint32_t Transfer(const Args& a, bool write, uint32_t pages) {
         n += uint32_t(done);
         if (done < chunk) break;
     }
+    // out of the C buffer now: a relaunch into another image ends this process without closing its files (_Exit), and
+    // the new one reads them
+    if (write && f->fp && std::fflush(f->fp) != 0) {
+        LOGE("files: %s: a write at %llu failed on the host", f->xbox.c_str(), (unsigned long long)pos);
+        std::clearerr(f->fp);
+        n = 0;
+    }
     f->pos = pos + n;
     g_read_us += uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - read_begin).count());
     g_read_bytes += n;
